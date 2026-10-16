@@ -9,10 +9,10 @@
 | Piece | State |
 |---|---|
 | `kind: agent` tool, both frameworks | released in noetl-tools **4.1.0** ([noetl/tools#112](https://github.com/noetl/tools/pull/112)) |
-| CLI local-runtime support | [noetl/cli#95](https://github.com/noetl/cli/pull/95), open |
-| Playbooks in this repo | verified live on 2026-10-16 with a locally built `noetl`: `framework: claude` on an API key and `framework: claude-code` on a Claude subscription |
+| CLI local-runtime support | released in noetl CLI **5.1.0** ([noetl/cli#95](https://github.com/noetl/cli/pull/95)), with noetl-executor 0.11.0 |
+| Playbooks in this repo | verified live on 2026-10-16: `framework: claude` on an API key and `framework: claude-code` on a Claude subscription |
 
-Until the CLI change is released, build `noetl` from its branch. See [Tutorial](Tutorial) step 1.
+Install noetl 5.1.0 or newer: see [Tutorial](Tutorial) step 1.
 
 ## Pages
 

@@ -24,13 +24,13 @@ flowchart LR
 
 | Component | Owns | Source |
 |---|---|---|
-| `PlaybookRunner` | walking the workflow, rendering templates, driving the agent loop, running tool sub-playbooks | [`src/playbook_runner.rs`](https://github.com/noetl/cli/blob/feat/local-agent-tool/src/playbook_runner.rs) (`Tool::Agent` arm, `run_agent_tool_call`) |
-| `tools_bridge` | mapping the YAML step to a noetl-tools config; local credential resolution | [`executor/src/tools_bridge.rs`](https://github.com/noetl/cli/blob/feat/local-agent-tool/executor/src/tools_bridge.rs) (`start_agent_session`, `local_credential_env_var`) |
-| `Tool::Agent` | the YAML shape of the step | [`executor/src/playbook.rs`](https://github.com/noetl/cli/blob/feat/local-agent-tool/executor/src/playbook.rs) |
+| `PlaybookRunner` | walking the workflow, rendering templates, driving the agent loop, running tool sub-playbooks | [`src/playbook_runner.rs`](https://github.com/noetl/cli/blob/main/src/playbook_runner.rs) (`Tool::Agent` arm, `run_agent_tool_call`) |
+| `tools_bridge` | mapping the YAML step to a noetl-tools config; local credential resolution | [`executor/src/tools_bridge.rs`](https://github.com/noetl/cli/blob/main/executor/src/tools_bridge.rs) (`start_agent_session`, `local_credential_env_var`) |
+| `Tool::Agent` | the YAML shape of the step | [`executor/src/playbook.rs`](https://github.com/noetl/cli/blob/main/executor/src/playbook.rs) |
 | `AgentSession` | talking to the model: request building, response parsing, turn and token accounting, the Claude Code subprocess | [`src/tools/agent.rs`](https://github.com/noetl/tools/blob/main/src/tools/agent.rs) |
 | `AgentTool` | registry entry `agent` for tool-free agents (used by any host that cannot run tools) | same file |
 
-noetl/tools links point at `main` (released in 4.1.0); noetl/cli links point at `feat/local-agent-tool` until [noetl/cli#95](https://github.com/noetl/cli/pull/95) merges.
+Links point at `main`: noetl-tools 4.1.0 ([noetl/tools#112](https://github.com/noetl/tools/pull/112)) and noetl CLI 5.1.0 ([noetl/cli#95](https://github.com/noetl/cli/pull/95)).
 
 ## `framework: claude` — the turn loop
 
