@@ -4,24 +4,18 @@ This walks through running the inbox-triage agent in both billing modes, writing
 
 ## 1. Get a `noetl` CLI with `kind: agent`
 
-Until the feature is released, build it from the two branches. You need Rust; the repos pin toolchain 1.99.0.
+The agent tool is released in noetl-tools 4.1.0; the CLI side is [noetl/cli#95](https://github.com/noetl/cli/pull/95). Until that is released, build the CLI from its branch. You need Rust; the repo pins toolchain 1.99.0.
 
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.99.0
 ```
 
 ```bash
-git clone -b feat/local-agent-tool git@github.com:noetl/tools.git && git clone -b feat/local-agent-tool git@github.com:noetl/cli.git
-```
-
-The CLI depends on noetl-tools from crates.io; point it at the local clone for this build only:
-
-```bash
-cd cli && cargo update --config 'patch.crates-io.noetl-tools.path="../tools"' -p noetl-tools --precise "$(grep -m1 '^version' ../tools/Cargo.toml | cut -d'"' -f2)"
+git clone -b feat/local-agent-tool https://github.com/noetl/cli.git && cd cli
 ```
 
 ```bash
-cargo build --release --config 'patch.crates-io.noetl-tools.path="../tools"' && install -m 755 target/release/noetl ~/.local/bin/noetl
+cargo build --release --locked && install -m 755 target/release/noetl ~/.local/bin/noetl
 ```
 
 Check it:
