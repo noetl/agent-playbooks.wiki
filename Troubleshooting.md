@@ -4,7 +4,7 @@ Errors in the order you are likely to meet them. Each was seen during the 2026-1
 
 | Message | Cause | Fix |
 |---|---|---|
-| `requires tool 'agent' which is not supported by local runtime` | `noetl` binary predates `kind: agent` | Build from the branches ([Tutorial §1](Tutorial#1-get-a-noetl-cli-with-kind-agent)) or upgrade. |
+| `requires tool 'agent' which is not supported by local runtime` | `noetl` binary predates `kind: agent` | Upgrade to noetl 5.1.0 or newer ([Tutorial §1](Tutorial#1-get-a-noetl-cli-with-kind-agent)). |
 | `agent step needs an auth: block` / `agent requires an auth: block` | `framework: claude` without `auth:` | Add `auth: {type: api_key, credential: anthropic}`. |
 | `credential alias 'anthropic' is not set or empty; local mode reads it from $NOETL_CREDENTIAL_ANTHROPIC` | variable unset, empty, or the key file is missing (`$(cat missing)` is empty) | Create `~/.config/noetl/anthropic.key`; set the variable in the **same** command or shell as `noetl run`. Commands in separate terminals don't share exports. |
 | `Anthropic API returned 401: invalid x-api-key` | the value isn't an API key | Check: `head -c 7 ~/.config/noetl/anthropic.key` must be `sk-ant-`. A pasted `export …=` line, quotes, or another secret all fail here. |
