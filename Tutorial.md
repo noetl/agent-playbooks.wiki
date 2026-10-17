@@ -24,6 +24,12 @@ From crates.io (needs Rust):
 cargo install --bins noetl
 ```
 
+With pip (the wheel bundles the same CLI; use wrapper **5.2.0** or newer, which carries CLI 5.1.0):
+
+```bash
+pip install "noetl>=5.2.0"
+```
+
 Check that you have 5.1.0 or newer:
 
 ```bash
