@@ -31,6 +31,9 @@ Every field of a `kind: agent` step. All string fields are template-rendered bef
 | `max_tokens` | int | no | `4096` | `max_tokens` per model call. |
 | `temperature` | number | no | API default | Sampling temperature. |
 | `endpoint` | URL | no | `https://api.anthropic.com` | Base URL. For tests and API-compatible gateways; requests go to `<endpoint>/v1/messages`. |
+| `thinking` | `disabled` \| `adaptive` | no | model default | Sent as `thinking: {type}`. Some models (e.g. Haiku) think adaptively on hard turns, which can spend all of `max_tokens` on reasoning; `disabled` for summaries. Needs [noetl/tools#113](https://github.com/noetl/tools/pull/113). |
+| `effort` | `low` \| `medium` \| `high` | no | model default | Sent as `output_config.effort`. Needs tools#113. |
+| `prompt_cache` | bool | no | `true` | Anthropic prompt caching: each turn re-reads earlier turns at the cached rate. Needs tools#113. |
 
 ### `tools` entries
 
@@ -122,4 +125,4 @@ The step result is a JSON string; parse it in later steps or read it from `noetl
 }
 ```
 
-`claude-code` adds `"framework": "claude-code"` and `"permission_denials": [...]`. See [Architecture § The step result](Architecture#the-step-result) for where each field comes from.
+With tools#113, `usage` also has `cache_read_input_tokens` and `cache_creation_input_tokens`, and a text answer cut off at `max_tokens` carries `"truncated": true`. `claude-code` adds `"framework": "claude-code"` and `"permission_denials": [...]`. See [Architecture § The step result](Architecture#the-step-result) for where each field comes from.

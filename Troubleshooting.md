@@ -10,6 +10,8 @@ Errors in the order you are likely to meet them. Each was seen during the 2026-1
 | `Anthropic API returned 401: invalid x-api-key` | the value isn't an API key | Check: `head -c 7 ~/.config/noetl/anthropic.key` must be `sk-ant-`. A pasted `export …=` line, quotes, or another secret all fail here. |
 | `Anthropic API returned 400: Your credit balance is too low …` | valid key, no prepaid credits | Console → **Settings → Billing**. A Pro/Max subscription does not cover API calls; use `framework: claude-code` to run on it instead. |
 | `Anthropic API returned 404 …` mentioning the model | model id not available to your account | Change `model:` (or `--set model=…` in the showcase playbooks). |
+| `agent output hit max_tokens=N on turn T before finishing (content blocks: [thinking])` | the model spent the output budget on reasoning (adaptive thinking) | Add `thinking: disabled`, or raise `max_tokens`. |
+| `… (content blocks: [text])` / `[tool_use]` | the answer or tool calls didn't fit in `max_tokens` | Raise `max_tokens`, or ask for a shorter report. |
 | `agent did not finish within max_turns=N` | the model kept calling tools | Raise `max_turns` a little, or make tool output more decisive / smaller. Run with `--verbose` to see each tool call. |
 | `cannot start 'claude' (…); install the Claude Code CLI or set claude_bin` | CLI not on `PATH` (common under systemd) | `curl -fsSL https://claude.ai/install.sh \| bash`, then `--set claude_bin=$HOME/.local/bin/claude` or fix the unit's `PATH`. |
 | `claude-code run failed: Failed to authenticate: OAuth session expired …` | the CLI's sign-in lapsed | Run `~/.local/bin/claude` interactively and sign in again. |

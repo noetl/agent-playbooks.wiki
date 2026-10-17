@@ -83,10 +83,14 @@ noetl run playbooks/gmail-triage/triage.yaml --runtime local --set accounts=work
 
 With `--verbose` you'll see one `list_unread` call per account, then a batch of `get_message` calls, then the report. Without credentials for an account, that account's tool call fails, and Claude says so and carries on with the others.
 
-**Cost** scales with the number of unread messages, because each `get_message` result is sent back to the model. With about 15 messages per account across three accounts, expect a few tens of thousands of input tokens per run. To trim it:
-- narrow `query` (default `is:unread in:inbox newer_than:3d`);
-- lower `max_results` (default 15) in `tools/list_unread.yaml`;
-- use a smaller `model`.
+**Cost.** Measured on four real inboxes (27 messages, 3 turns):
+
+| setup | input | cache write / read | output | approx. per run |
+|---|---|---|---|---|
+| Sonnet, 3 days, all tabs, raw Gmail JSON | 87,715 | — | 6,148 | ~$0.35 |
+| **Haiku, `thinking: disabled`, Primary tab, last day, compacted tool output, prompt caching** (the playbook default) | 8 | 8,158 / 2,126 | 2,667 | ~2–3¢ |
+
+What drives it: the number of messages (each `get_message` result goes back to the model), the size of each result (the `compact` rhai steps cut it to sender/subject/date/snippet), and the model. To trim further, lower `max_results` or narrow `query` in `tools/list_unread.yaml`. `thinking: disabled` and prompt caching need [noetl/tools#113](https://github.com/noetl/tools/pull/113); on older releases set `--set model=claude-sonnet-5-5`, because Haiku can spend the summary turn on reasoning and return nothing.
 
 ## 5. Every morning
 
