@@ -2,7 +2,7 @@
 
 Run `playbooks/gmail-triage/triage.yaml` against your real inboxes, one or more Gmail accounts, read-only.
 
-> **Needs noetl 5.2.0 or newer** (`noetl credential` and `google_oauth` auth, [noetl/cli#96](https://github.com/noetl/cli/pull/96)).
+> **Needs noetl 5.3.0 or newer**: `noetl credential` and `google_oauth` auth arrived in 5.2.0 ([noetl/cli#96](https://github.com/noetl/cli/pull/96)), and the playbook's `thinking: disabled` cost control in 5.3.0 ([noetl/cli#97](https://github.com/noetl/cli/pull/97)).
 
 ## How it fits together
 
@@ -90,7 +90,7 @@ With `--verbose` you'll see one `list_unread` call per account, then a batch of 
 | Sonnet, 3 days, all tabs, raw Gmail JSON | 87,715 | — | 6,148 | ~$0.35 |
 | **Haiku, `thinking: disabled`, Primary tab, last day, compacted tool output, prompt caching** (the playbook default) | 8 | 8,158 / 2,126 | 2,667 | ~2–3¢ |
 
-What drives it: the number of messages (each `get_message` result goes back to the model), the size of each result (the `compact` rhai steps cut it to sender/subject/date/snippet), and the model. To trim further, lower `max_results` or narrow `query` in `tools/list_unread.yaml`. `thinking: disabled` and prompt caching need [noetl/tools#113](https://github.com/noetl/tools/pull/113); on older releases set `--set model=claude-sonnet-5-5`, because Haiku can spend the summary turn on reasoning and return nothing.
+What drives it: the number of messages (each `get_message` result goes back to the model), the size of each result (the `compact` rhai steps cut it to sender/subject/date/snippet), and the model. To trim further, lower `max_results` or narrow `query` in `tools/list_unread.yaml`. `thinking: disabled` and prompt caching need **noetl 5.3.0**; on older releases set `--set model=claude-sonnet-5-5`, because Haiku can spend the summary turn on reasoning and return nothing.
 
 ## 5. Every morning
 
