@@ -23,15 +23,15 @@ The model is untrusted in the same way its inputs are: anything it reads (an ema
 | A `google_oauth` refresh token is never sent as a `bearer` / `api_key` value | `resolve_http_auth_header` | a model-chosen alias shipping a refresh token to the URL a step names |
 | Gmail tools use `format=metadata` and the `gmail.readonly` scope | `playbooks/gmail-triage/tools` | the model reading message bodies, or anything that can change the mailbox |
 
-## Fixed in noetl 5.3.1: template re-expansion
+## Fixed in noetl 5.3.1 and 5.3.2: template re-expansion
 
 Up to noetl 5.3.0, the CLI's `render_template` substituted variables in successive passes. A value that itself contained `{{ var }}` was expanded by a later pass, so untrusted text templated into a step (e.g. `{{ fetch.result }}` holding fetched email) could read other variables.
 
 **noetl 5.3.1** ([noetl/cli#98](https://github.com/noetl/cli/pull/98), executor 0.13.1) makes the CLI renderer single-pass, so it no longer re-expands substituted values. **Use 5.3.1 or newer.**
 
-⚠ **A second layer remains** ([noetl/ai-meta#477](https://github.com/noetl/ai-meta/issues/477)). In `--runtime local`, `shell` and `http` steps are rendered by the CLI and then **again** by noetl-tools (minijinja). `{{ … }}` inside data reaching those steps is evaluated a second time. Today it usually renders as empty text rather than leaking a variable, because the names don't resolve, but data containing `{{` is corrupted. Until #477 is fixed, keep secrets out of `workload` in playbooks that pass fetched text into `shell` or `http` steps.
+**A second layer was fixed in noetl 5.3.2** ([noetl/cli#100](https://github.com/noetl/cli/pull/100), [noetl/ai-meta#477](https://github.com/noetl/ai-meta/issues/477)). In `--runtime local`, `shell` and `http` steps used to be rendered by the CLI and then again by noetl-tools (minijinja), so `{{ … }}` inside data was evaluated twice, and usually erased. Since 5.3.2 the CLI-rendered config is escaped before it reaches the tool, so data arrives unchanged. Verified with a probe: 30/30 runs print the literal `{{ workload.secret }}`. **Use noetl 5.3.2 or newer.**
 
-The agent runner still rewrites `{{` to `{ {` in model tool input. Because of the second layer below, that rewrite is still load-bearing for model input that reaches `shell` / `http` steps.
+The agent runner still rewrites `{{` to `{ {` in model tool input as defence in depth; since 5.3.2 it is no longer load-bearing.
 
 ## Operating the key
 

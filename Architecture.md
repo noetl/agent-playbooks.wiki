@@ -119,7 +119,7 @@ flowchart LR
 
 - The **step config** is rendered once, before the session starts.
 - **Model output is data.** Tool inputs from the model are passed to the sub-playbook verbatim — not rendered by the agent runner — and `{{` is rewritten to `{ {`. The rewrite was added because `render_template` up to noetl 5.3.0 re-expanded values it had already substituted, so `{{ workload.secret }}` inside an email quoted back by the model would have been expanded by the tool playbook's own templates. noetl **5.3.1** renders in a single pass ([noetl/cli#98](https://github.com/noetl/cli/pull/98)); the rewrite stays as defence in depth.
-- In playbooks that put fetched data into the prompt (`{{ fetch.result }}`), the CLI substitutes it once (noetl 5.3.1+). ⚠ `shell` / `http` steps are then rendered again by noetl-tools ([noetl/ai-meta#477](https://github.com/noetl/ai-meta/issues/477)), so `{{ … }}` inside that data is evaluated a second time, usually as empty text.
+- In playbooks that put fetched data into the prompt (`{{ fetch.result }}`), the CLI substitutes it once (noetl 5.3.1+). Since 5.3.2, `shell` / `http` steps are no longer re-rendered by noetl-tools ([noetl/ai-meta#477](https://github.com/noetl/ai-meta/issues/477)), so that data reaches the tool unchanged.
 
 ## The step result
 

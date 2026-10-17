@@ -9,6 +9,7 @@
 | Piece | State |
 |---|---|
 | Single-pass template rendering (closes the re-expansion gap) | released in noetl CLI **5.3.1** ([noetl/cli#98](https://github.com/noetl/cli/pull/98)) |
+| Single render for local `shell` / `http` steps | released in noetl CLI **5.3.2** ([noetl/cli#100](https://github.com/noetl/cli/pull/100)) |
 | `kind: agent` tool, both frameworks | released in noetl-tools **4.1.0** ([noetl/tools#112](https://github.com/noetl/tools/pull/112)) |
 | CLI local-runtime support | released in noetl CLI **5.1.0** ([noetl/cli#95](https://github.com/noetl/cli/pull/95)), with noetl-executor 0.11.0 |
 | Credential store, `http` credential aliases, Google OAuth | released in noetl CLI **5.2.0** ([noetl/cli#96](https://github.com/noetl/cli/pull/96)); needed by [Connect Gmail](Connect-Gmail) |
