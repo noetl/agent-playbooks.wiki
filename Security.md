@@ -27,7 +27,9 @@ The model is untrusted in the same way its inputs are: anything it reads (an ema
 
 Up to noetl 5.3.0, the CLI's `render_template` substituted variables in successive passes. A value that itself contained `{{ var }}` was expanded by a later pass, so untrusted text templated into a step (e.g. `{{ fetch.result }}` holding fetched email) could read other variables.
 
-**noetl 5.3.1** ([noetl/cli#98](https://github.com/noetl/cli/pull/98), executor 0.13.1) renders in a single pass. A substituted value is never re-scanned. **Use 5.3.1 or newer.**
+**noetl 5.3.1** ([noetl/cli#98](https://github.com/noetl/cli/pull/98), executor 0.13.1) makes the CLI renderer single-pass, so it no longer re-expands substituted values. **Use 5.3.1 or newer.**
+
+⚠ **A second layer remains** ([noetl/ai-meta#477](https://github.com/noetl/ai-meta/issues/477)). In `--runtime local`, `shell` and `http` steps are rendered by the CLI and then **again** by noetl-tools (minijinja). `{{ … }}` inside data reaching those steps is evaluated a second time. Today it usually renders as empty text rather than leaking a variable, because the names don't resolve, but data containing `{{` is corrupted. Until #477 is fixed, keep secrets out of `workload` in playbooks that pass fetched text into `shell` or `http` steps.
 
 The agent runner still rewrites `{{` to `{ {` in model tool input as defence in depth; it is no longer load-bearing.
 
