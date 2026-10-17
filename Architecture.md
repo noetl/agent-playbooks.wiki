@@ -118,8 +118,8 @@ flowchart LR
 ## Data flow and templates
 
 - The **step config** is rendered once, before the session starts.
-- **Model output is data.** Tool inputs from the model are passed to the sub-playbook verbatim — not rendered by the agent runner — and `{{` is rewritten to `{ {`. The second part exists because the CLI's `render_template` currently re-expands values it has already substituted, so `{{ workload.secret }}` inside an email quoted back by the model would otherwise be expanded by the tool playbook's own templates. A single-pass renderer fix is in progress; when it merges, the rewrite goes away.
-- In `framework: claude-code` playbooks that put fetched data into the prompt (`{{ fetch.result }}`), that data passes through the renderer once with the rest of the prompt. Until the renderer fix lands, don't put secrets in `workload` of playbooks that template untrusted text.
+- **Model output is data.** Tool inputs from the model are passed to the sub-playbook verbatim — not rendered by the agent runner — and `{{` is rewritten to `{ {`. The rewrite was added because `render_template` up to noetl 5.3.0 re-expanded values it had already substituted, so `{{ workload.secret }}` inside an email quoted back by the model would have been expanded by the tool playbook's own templates. noetl **5.3.1** renders in a single pass ([noetl/cli#98](https://github.com/noetl/cli/pull/98)); the rewrite stays as defence in depth.
+- In playbooks that put fetched data into the prompt (`{{ fetch.result }}`), that data is substituted once and never re-scanned (noetl 5.3.1+). On 5.3.0 and older, keep secrets out of `workload` in such playbooks.
 
 ## The step result
 

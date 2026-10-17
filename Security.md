@@ -23,14 +23,13 @@ The model is untrusted in the same way its inputs are: anything it reads (an ema
 | A `google_oauth` refresh token is never sent as a `bearer` / `api_key` value | `resolve_http_auth_header` | a model-chosen alias shipping a refresh token to the URL a step names |
 | Gmail tools use `format=metadata` and the `gmail.readonly` scope | `playbooks/gmail-triage/tools` | the model reading message bodies, or anything that can change the mailbox |
 
-## Known gap: template re-expansion
+## Fixed in noetl 5.3.1: template re-expansion
 
-The CLI's `render_template` substitutes variables in successive passes, so a value that itself contains `{{ var }}` gets expanded by a later pass. The agent runner neutralises this for model tool input, but a playbook that templates **other** untrusted text — for example `{{ fetch.result }}` holding fetched email in a prompt — is still exposed to that text reading other variables. A single-pass renderer fix is in progress. Until it merges:
+Up to noetl 5.3.0, the CLI's `render_template` substituted variables in successive passes. A value that itself contained `{{ var }}` was expanded by a later pass, so untrusted text templated into a step (e.g. `{{ fetch.result }}` holding fetched email) could read other variables.
 
-- keep secrets out of `workload` and step results in playbooks that template fetched content;
-- prefer `framework: claude` tools (model input → tool, defanged) over pasting fetched content into prompts.
+**noetl 5.3.1** ([noetl/cli#98](https://github.com/noetl/cli/pull/98), executor 0.13.1) renders in a single pass. A substituted value is never re-scanned. **Use 5.3.1 or newer.**
 
-This page will be updated when the fix lands.
+The agent runner still rewrites `{{` to `{ {` in model tool input as defence in depth; it is no longer load-bearing.
 
 ## Operating the key
 
