@@ -48,7 +48,7 @@ Inside the tool playbook, each top-level key of the model's input is `{{ workloa
 `credential: <alias>` resolves, in order:
 
 1. the environment variable `NOETL_CREDENTIAL_<ALIAS>` (alias upper-cased, every non-alphanumeric character as `_`), when non-blank;
-2. the file `~/.config/noetl/credentials/<alias>`, which must be mode `600`. Create it with `noetl credential set <alias>` or `noetl credential google <alias> …`. Needs noetl with [noetl/cli#96](https://github.com/noetl/cli/pull/96); 5.1.0 reads the environment variable only.
+2. the file `~/.config/noetl/credentials/<alias>`, which must be mode `600`. Create it with `noetl credential set <alias>` or `noetl credential google <alias> …`. Needs noetl 5.2.0 ([noetl/cli#96](https://github.com/noetl/cli/pull/96)); 5.1.0 reads the environment variable only.
 
 | alias | variable | file |
 |---|---|---|
@@ -70,7 +70,7 @@ Refused for `claude-code`: `auth` (the CLI signs in itself) and `tools` (use `al
 
 ## `http` steps: credential aliases
 
-Requires [noetl/cli#96](https://github.com/noetl/cli/pull/96). `type:` is accepted as an alias of `provider:`. The credential alias may be templated, e.g. `credential: "gmail-{{ workload.account }}"`.
+Requires noetl 5.2.0 ([noetl/cli#96](https://github.com/noetl/cli/pull/96)). `type:` is accepted as an alias of `provider:`. The credential alias may be templated, e.g. `credential: "gmail-{{ workload.account }}"`.
 
 ```yaml
 - step: list

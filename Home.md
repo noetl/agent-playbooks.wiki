@@ -10,7 +10,7 @@
 |---|---|
 | `kind: agent` tool, both frameworks | released in noetl-tools **4.1.0** ([noetl/tools#112](https://github.com/noetl/tools/pull/112)) |
 | CLI local-runtime support | released in noetl CLI **5.1.0** ([noetl/cli#95](https://github.com/noetl/cli/pull/95)), with noetl-executor 0.11.0 |
-| Credential store, `http` credential aliases, Google OAuth | [noetl/cli#96](https://github.com/noetl/cli/pull/96), open; needed by [Connect Gmail](Connect-Gmail) |
+| Credential store, `http` credential aliases, Google OAuth | released in noetl CLI **5.2.0** ([noetl/cli#96](https://github.com/noetl/cli/pull/96)); needed by [Connect Gmail](Connect-Gmail) |
 | Playbooks in this repo | verified live on 2026-10-16: `framework: claude` on an API key and `framework: claude-code` on a Claude subscription |
 
 Install noetl 5.1.0 or newer: see [Tutorial](Tutorial) step 1.

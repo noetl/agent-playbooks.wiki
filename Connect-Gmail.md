@@ -2,7 +2,7 @@
 
 Run `playbooks/gmail-triage/triage.yaml` against your real inboxes, one or more Gmail accounts, read-only.
 
-> **Needs the `noetl credential` command and `google_oauth` auth**, from [noetl/cli#96](https://github.com/noetl/cli/pull/96). Until it's released, build the CLI from the `feat/local-credentials` branch. This page will name the release.
+> **Needs noetl 5.2.0 or newer** (`noetl credential` and `google_oauth` auth, [noetl/cli#96](https://github.com/noetl/cli/pull/96)).
 
 ## How it fits together
 

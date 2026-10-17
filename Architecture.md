@@ -110,7 +110,7 @@ flowchart LR
 ```
 
 - The playbook names an **alias**, never a key. This follows NoETL's no-default-connection rule: no `auth:`, no call.
-- Local mode has no server keychain, so the alias `X` resolves from the environment variable `NOETL_CREDENTIAL_` + `X` upper-cased with non-alphanumerics as `_`, else from the file `~/.config/noetl/credentials/X`, which must be mode `600`. The file store needs [noetl/cli#96](https://github.com/noetl/cli/pull/96).
+- Local mode has no server keychain, so the alias `X` resolves from the environment variable `NOETL_CREDENTIAL_` + `X` upper-cased with non-alphanumerics as `_`, else from the file `~/.config/noetl/credentials/X`, which must be mode `600`. The file store needs noetl 5.2.0 ([noetl/cli#96](https://github.com/noetl/cli/pull/96)).
 - The same resolver serves `agent` steps and `http` steps (`type: bearer | api_key | google_oauth`); source: [`executor/src/local_credentials.rs`](https://github.com/noetl/cli/blob/main/executor/src/local_credentials.rs).
 - `google_oauth` credentials hold a refresh token. The bridge exchanges it at `oauth2.googleapis.com/token` and caches the access token per alias until a minute before it expires, so an agent making many Gmail calls in one run refreshes once.
 - Keys are never in a unit file, a playbook, the process arguments, or step results.
