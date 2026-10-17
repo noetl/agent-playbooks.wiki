@@ -167,12 +167,13 @@ The same agent on a subscription: switch `framework: claude-code`, delete `auth:
 
 ## 5. Read a real mailbox
 
-`tools/list_unread.yaml` is a stub so the showcase runs anywhere. Two ways to read real mail:
+`playbooks/inbox-triage` uses stub mail so it runs anywhere. To read your real Gmail accounts, follow **[Connect Gmail](Connect-Gmail)**:
 
-- **`framework: claude-code` + a Gmail MCP server:** put the server in an MCP config file and grant only its read tools, for example `allowed_tools: [mcp__gmail__search_threads, mcp__gmail__get_thread]`, `mcp_config: [~/.config/noetl/gmail-mcp.json]`.
-- **`framework: claude` + `kind: http` tool playbooks** against the Gmail API (`users.messages.list?q=is:unread`, then `users.messages.get`). This needs a per-account OAuth access token. The local runtime does not yet resolve credential aliases for `http` steps the way it does for `agent`; until it does, prefer the MCP route rather than passing tokens with `--set` (visible in the process list).
+1. a one-time Google OAuth client;
+2. `noetl credential google gmail-<account> …` once per account;
+3. `playbooks/gmail-triage/triage.yaml`.
 
-Three accounts means three aliases or three MCP servers. Name them per account (`gmail-work`, `gmail-personal`, …) so a log line always tells you which mailbox a call touched.
+Each Gmail call there is an `http` step with `auth: {type: google_oauth, credential: gmail-<account>}`.
 
 ## 6. Run it every morning
 

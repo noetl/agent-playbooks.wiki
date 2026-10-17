@@ -99,14 +99,21 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    Y["auth:<br/>type: api_key<br/>credential: anthropic"] --> V["$NOETL_CREDENTIAL_ANTHROPIC"]
-    V -->|unset or blank| E[step fails before any API call]
-    V -->|value| X[ctx secret 'anthropic'] --> H[x-api-key header]
+    Y["auth:<br/>credential: anthropic"] --> V{"$NOETL_CREDENTIAL_ANTHROPIC<br/>non-blank?"}
+    V -->|yes| X[value]
+    V -->|no| F{"~/.config/noetl/credentials/anthropic<br/>exists, mode 600?"}
+    F -->|yes| X
+    F -->|missing or blank| E[step fails before any call]
+    F -->|readable by others| E
+    X -->|agent| H[x-api-key header]
+    X -->|"http google_oauth"| R[refresh → cached access token] --> B[Bearer header]
 ```
 
 - The playbook names an **alias**, never a key. This follows NoETL's no-default-connection rule: no `auth:`, no call.
-- Local mode has no server keychain, so the alias `X` resolves from the environment variable `NOETL_CREDENTIAL_` + `X` upper-cased with non-alphanumerics as `_` (`gmail-work` → `NOETL_CREDENTIAL_GMAIL_WORK`).
-- The systemd unit fills that variable from a `600` file at start; the key is never in a unit file, a playbook, or the process arguments.
+- Local mode has no server keychain, so the alias `X` resolves from the environment variable `NOETL_CREDENTIAL_` + `X` upper-cased with non-alphanumerics as `_`, else from the file `~/.config/noetl/credentials/X`, which must be mode `600`. The file store needs [noetl/cli#96](https://github.com/noetl/cli/pull/96).
+- The same resolver serves `agent` steps and `http` steps (`type: bearer | api_key | google_oauth`); source: [`executor/src/local_credentials.rs`](https://github.com/noetl/cli/blob/main/executor/src/local_credentials.rs).
+- `google_oauth` credentials hold a refresh token. The bridge exchanges it at `oauth2.googleapis.com/token` and caches the access token per alias until a minute before it expires, so an agent making many Gmail calls in one run refreshes once.
+- Keys are never in a unit file, a playbook, the process arguments, or step results.
 
 ## Data flow and templates
 
@@ -132,7 +139,6 @@ Stored as the step's result (a JSON string), so later steps can use `{{ <step>.r
 
 - **Distributed runtime.** The NoETL server rejects `agent` at playbook registration and workers don't dispatch it. Running agents on the worker pool needs a callback-shaped design so a model turn doesn't hold a slot.
 - **Streaming, prompt caching, extended thinking** are not wired into the `claude` loop.
-- **Credential aliases for `http` steps in local mode** — the env-backed resolution exists only for `agent` today.
 
 ## Related
 

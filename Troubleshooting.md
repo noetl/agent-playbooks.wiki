@@ -15,6 +15,11 @@ Errors in the order you are likely to meet them. Each was seen during the 2026-1
 | `claude-code run failed: Failed to authenticate: OAuth session expired …` | the CLI's sign-in lapsed | Run `~/.local/bin/claude` interactively and sign in again. |
 | `framework claude-code uses the claude CLI's own sign-in; remove auth:` | `auth:` on a claude-code step | Delete `auth:`. |
 | `framework claude-code runs its own tools; use allowed_tools / mcp_config` | `tools:` on a claude-code step | Use `framework: claude` for NoETL-run tools, or grant Claude Code tools with `allowed_tools`. |
+| `credential file … is readable by others (mode 644); run: chmod 600 …` | a credential file with loose permissions | Run the printed `chmod 600`. |
+| `google token refresh for 'gmail-x' failed with 400: invalid_grant — …` | refresh token revoked, or expired (7 days while the OAuth app is in **Testing**) | Re-run `noetl credential google gmail-x --client-secret-file …`; to stop weekly expiry see [Connect Gmail § 1](Connect-Gmail#1-create-a-google-oauth-client-once). |
+| `Google returned no refresh_token …` | Google had already granted this client offline access | Remove the app at myaccount.google.com/permissions and run `noetl credential google` again. |
+| `access_denied` / "app is blocked" on the consent screen | the account isn't a **test user** while the app is in Testing | Add it under Google Auth Platform → Audience → Test users. |
+| Gmail tool returns `{"status": 403, …}` mentioning the Gmail API | Gmail API not enabled in the OAuth client's project | APIs & Services → Library → Gmail API → Enable. |
 | Execution timed out | `claude-code` run exceeded `timeout` (300 s default) | Raise the step `timeout`, or give the prompt less to do. |
 
 ## Seeing what happened

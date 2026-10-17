@@ -19,6 +19,9 @@ The model is untrusted in the same way its inputs are: anything it reads (an ema
 | `max_turns` (`claude`) / `timeout` (`claude-code`) | session | runaway loops and runaway cost |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` stripped from `claude -p` | `run_claude_code` | a subscription run silently billing API credits |
 | `claude-code` gets no tools unless `allowed_tools` lists them; MCP is `--strict-mcp-config` | `claude_code_args` | Claude Code using your shell, files, or every MCP server in your user config |
+| Credential files must be mode `600`; aliases are validated (`[A-Za-z0-9._-]`, no leading `.`) | `local_credentials::resolve` | a shared-readable key file; a templated alias such as `../../x` reading arbitrary files |
+| A `google_oauth` refresh token is never sent as a `bearer` / `api_key` value | `resolve_http_auth_header` | a model-chosen alias shipping a refresh token to the URL a step names |
+| Gmail tools use `format=metadata` and the `gmail.readonly` scope | `playbooks/gmail-triage/tools` | the model reading message bodies, or anything that can change the mailbox |
 
 ## Known gap: template re-expansion
 
@@ -31,11 +34,15 @@ This page will be updated when the fix lands.
 
 ## Operating the key
 
-- Store it in a `600` file under a `700` directory (`~/.config/noetl/anthropic.key`). Never in a playbook, a unit file, `--set`, or shell history.
+- Store it with `noetl credential set anthropic`, which writes `~/.config/noetl/credentials/anthropic` (mode `600`, directory `700`). With noetl 5.1.0, keep it in any `600` file and export `NOETL_CREDENTIAL_ANTHROPIC` from it. Never in a playbook, a unit file, `--set`, or shell history.
 - Set a monthly limit in the Console (**Settings → Limits**).
 - Use a separate key per machine or automation so one can be revoked alone.
 
 ## Mailbox access
+
+The [Connect Gmail](Connect-Gmail) setup follows these rules: read-only scope, one `google_oauth` credential per mailbox (`gmail-<account>`), and metadata only.
+
+**Templated aliases.** `gmail-{{ workload.account }}` lets the model choose the account, so it can only pick among credentials you created. A model-chosen `account` that names a non-Google credential (e.g. `anthropic`) fails, because `google_oauth` accepts only refresh-token documents. Never template the alias of a `bearer` or `api_key` step from model input.
 
 - Grant read-only scopes / read-only MCP tools for triage. Drafting replies is a separate, explicit tool; sending should stay a human step.
 - One credential alias or MCP server per mailbox, named for the mailbox, so logs say which account was touched.

@@ -45,14 +45,17 @@ Inside the tool playbook, each top-level key of the model's input is `{{ workloa
 
 ### Credential aliases (local mode)
 
-`credential: <alias>` reads the environment variable `NOETL_CREDENTIAL_<ALIAS>` — alias upper-cased, every non-alphanumeric character replaced by `_`:
+`credential: <alias>` resolves, in order:
 
-| alias | variable |
-|---|---|
-| `anthropic` | `NOETL_CREDENTIAL_ANTHROPIC` |
-| `gmail-work` | `NOETL_CREDENTIAL_GMAIL_WORK` |
+1. the environment variable `NOETL_CREDENTIAL_<ALIAS>` (alias upper-cased, every non-alphanumeric character as `_`), when non-blank;
+2. the file `~/.config/noetl/credentials/<alias>`, which must be mode `600`. Create it with `noetl credential set <alias>` or `noetl credential google <alias> …`. Needs noetl with [noetl/cli#96](https://github.com/noetl/cli/pull/96); 5.1.0 reads the environment variable only.
 
-An unset, empty or whitespace-only value stops the step before any network call.
+| alias | variable | file |
+|---|---|---|
+| `anthropic` | `NOETL_CREDENTIAL_ANTHROPIC` | `~/.config/noetl/credentials/anthropic` |
+| `gmail-work` | `NOETL_CREDENTIAL_GMAIL_WORK` | `~/.config/noetl/credentials/gmail-work` |
+
+Aliases may contain only letters, digits, `-`, `_`, `.` (not leading). A value found nowhere, or a blank one, stops the step before any network call. A file readable by group or others is refused.
 
 ## `framework: claude-code` fields
 
@@ -64,6 +67,39 @@ An unset, empty or whitespace-only value stops the step before any network call.
 | `workdir` | path | the `noetl` process's | Working directory for Claude Code (file tools resolve against it). |
 
 Refused for `claude-code`: `auth` (the CLI signs in itself) and `tools` (use `allowed_tools` / `mcp_config`). Ignored: `max_turns`, `max_tokens`, `temperature`, `endpoint`.
+
+## `http` steps: credential aliases
+
+Requires [noetl/cli#96](https://github.com/noetl/cli/pull/96). `type:` is accepted as an alias of `provider:`. The credential alias may be templated, e.g. `credential: "gmail-{{ workload.account }}"`.
+
+```yaml
+- step: list
+  tool:
+    kind: http
+    method: GET
+    url: https://gmail.googleapis.com/gmail/v1/users/me/messages
+    auth:
+      type: google_oauth
+      credential: gmail-work
+```
+
+| `type` | header sent | `credential` |
+|---|---|---|
+| `gcp` / `google` / `adc` | `Authorization: Bearer <ADC token>` | none (Application Default Credentials) |
+| `bearer` | `Authorization: Bearer <value>` | required |
+| `api_key` | `<header>: <value>`; `header:` defaults to `X-API-Key` | required |
+| `google_oauth` | `Authorization: Bearer <access token>` | required; created by `noetl credential google` |
+
+A `google_oauth` credential (a refresh-token document) is refused for `bearer` / `api_key`, so a refresh token is never sent as-is to the step's URL.
+
+## `noetl credential`
+
+| command | does |
+|---|---|
+| `noetl credential set <alias>` | store a secret from a hidden prompt, or stdin when piped |
+| `noetl credential google <alias> --client-secret-file <f> [--scope s]… [--login-hint email] [--no-open] [--port p]` | browser OAuth for a Google account; stores its refresh token (default scope `gmail.readonly`) |
+| `noetl credential list` | alias, type (`secret` / `google_oauth`) and file mode, never values |
+| `noetl credential path` | print the credentials directory |
 
 ## Step-level fields that apply
 

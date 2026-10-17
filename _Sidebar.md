@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [Tutorial](Tutorial)
+- [Connect Gmail](Connect-Gmail)
 - [Architecture](Architecture)
 - [Configuration Reference](Configuration-Reference)
 - [Security](Security)
