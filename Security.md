@@ -31,7 +31,7 @@ Up to noetl 5.3.0, the CLI's `render_template` substituted variables in successi
 
 ⚠ **A second layer remains** ([noetl/ai-meta#477](https://github.com/noetl/ai-meta/issues/477)). In `--runtime local`, `shell` and `http` steps are rendered by the CLI and then **again** by noetl-tools (minijinja). `{{ … }}` inside data reaching those steps is evaluated a second time. Today it usually renders as empty text rather than leaking a variable, because the names don't resolve, but data containing `{{` is corrupted. Until #477 is fixed, keep secrets out of `workload` in playbooks that pass fetched text into `shell` or `http` steps.
 
-The agent runner still rewrites `{{` to `{ {` in model tool input as defence in depth; it is no longer load-bearing.
+The agent runner still rewrites `{{` to `{ {` in model tool input. Because of the second layer below, that rewrite is still load-bearing for model input that reaches `shell` / `http` steps.
 
 ## Operating the key
 
